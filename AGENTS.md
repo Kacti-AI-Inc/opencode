@@ -1,3 +1,4 @@
+- See `KACTI.md` for the Kacti AI team workflow, worktree layout, and contribution guidelines.
 - To regenerate the JavaScript SDK, run `./packages/sdk/js/script/build.ts`.
 - ALWAYS USE PARALLEL TOOLS WHEN APPLICABLE.
 - The default branch in this repo is `dev`.
