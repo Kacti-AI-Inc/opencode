@@ -2497,7 +2497,8 @@ export default function Layout(props: ParentProps) {
             </div>
           </div>
         </div>
-        {import.meta.env.DEV && <DebugBar />}
+        {/* DebugBar hidden for mobile testing */}
+        {/* {import.meta.env.DEV && <DebugBar />} */}
       </div>
       <Toast.Region />
     </div>

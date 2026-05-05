@@ -714,6 +714,17 @@
   width: 100%;
 }
 
+[data-component="dock-prompt"] {
+  [data-dock-surface="shell"] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-dock-surface="tray"] {
+    flex-shrink: 0;
+  }
+}
+
 [data-component="dock-prompt"][data-kind="permission"] {
   position: relative;
   display: flex;

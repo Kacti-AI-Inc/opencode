@@ -122,13 +122,8 @@ export const SessionQuestionDock: Component<{ request: QuestionRequest; onSubmit
     if (!root) return
 
     const scroller = document.querySelector(".scroll-view__viewport")
-    const head = scroller instanceof HTMLElement ? scroller.firstElementChild : undefined
-    const top =
-      head instanceof HTMLElement && head.classList.contains("sticky") ? head.getBoundingClientRect().bottom : 0
-    if (!top) {
-      root.style.removeProperty("--question-prompt-max-height")
-      return
-    }
+    const head = scroller instanceof HTMLElement ? scroller.querySelector(".sticky") : undefined
+    const top = head instanceof HTMLElement ? head.getBoundingClientRect().bottom : 0
 
     const dock = root.closest('[data-component="session-prompt-dock"]')
     if (!(dock instanceof HTMLElement)) return
@@ -136,7 +131,16 @@ export const SessionQuestionDock: Component<{ request: QuestionRequest; onSubmit
     const dockBottom = dock.getBoundingClientRect().bottom
     const below = Math.max(0, dockBottom - root.getBoundingClientRect().bottom)
     const gap = 8
-    const max = Math.max(240, Math.floor(dockBottom - top - gap - below))
+    const viewportHeight = window.visualViewport?.height ?? window.innerHeight
+
+    if (!top) {
+      const dockTop = dock.getBoundingClientRect().top
+      const max = Math.max(240, Math.floor(Math.min(dockBottom, viewportHeight) - dockTop - gap - below))
+      root.style.setProperty("--question-prompt-max-height", `${max}px`)
+      return
+    }
+
+    const max = Math.max(240, Math.floor(Math.min(dockBottom, viewportHeight) - top - gap - below))
     root.style.setProperty("--question-prompt-max-height", `${max}px`)
   }
 
@@ -176,6 +180,9 @@ export const SessionQuestionDock: Component<{ request: QuestionRequest; onSubmit
     update()
 
     makeEventListener(window, "resize", update)
+    if (window.visualViewport) {
+      makeEventListener(window.visualViewport, "resize", update)
+    }
 
     const dock = root?.closest('[data-component="session-prompt-dock"]')
     const scroller = document.querySelector(".scroll-view__viewport")
