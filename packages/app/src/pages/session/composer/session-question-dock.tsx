@@ -121,25 +121,25 @@ export const SessionQuestionDock: Component<{ request: QuestionRequest; onSubmit
   const measure = () => {
     if (!root) return
 
-    const scroller = document.querySelector(".scroll-view__viewport")
-    const head = scroller instanceof HTMLElement ? scroller.querySelector(".sticky") : undefined
-    const top = head instanceof HTMLElement ? head.getBoundingClientRect().bottom : 0
-
     const dock = root.closest('[data-component="session-prompt-dock"]')
     if (!(dock instanceof HTMLElement)) return
+
+    const panel = dock.parentElement
+    if (!(panel instanceof HTMLElement)) return
+
+    const header = panel.querySelector("[data-session-title]")
+    const scroller = panel.querySelector(".scroll-view__viewport")
+    const top =
+      header instanceof HTMLElement
+        ? header.getBoundingClientRect().bottom
+        : scroller instanceof HTMLElement
+          ? scroller.getBoundingClientRect().top
+          : 0
 
     const dockBottom = dock.getBoundingClientRect().bottom
     const below = Math.max(0, dockBottom - root.getBoundingClientRect().bottom)
     const gap = 8
     const viewportHeight = window.visualViewport?.height ?? window.innerHeight
-
-    if (!top) {
-      const dockTop = dock.getBoundingClientRect().top
-      const max = Math.max(240, Math.floor(Math.min(dockBottom, viewportHeight) - dockTop - gap - below))
-      root.style.setProperty("--question-prompt-max-height", `${max}px`)
-      return
-    }
-
     const max = Math.max(240, Math.floor(Math.min(dockBottom, viewportHeight) - top - gap - below))
     root.style.setProperty("--question-prompt-max-height", `${max}px`)
   }
@@ -185,8 +185,16 @@ export const SessionQuestionDock: Component<{ request: QuestionRequest; onSubmit
     }
 
     const dock = root?.closest('[data-component="session-prompt-dock"]')
-    const scroller = document.querySelector(".scroll-view__viewport")
-    createResizeObserver([dock, scroller], update)
+    const panel = dock?.parentElement
+    createResizeObserver(
+      [
+        dock,
+        panel,
+        panel instanceof HTMLElement ? panel.querySelector(".scroll-view__viewport") : undefined,
+        panel instanceof HTMLElement ? panel.querySelector("[data-session-title]") : undefined,
+      ],
+      update,
+    )
 
     onCleanup(() => {
       if (raf !== undefined) cancelAnimationFrame(raf)
